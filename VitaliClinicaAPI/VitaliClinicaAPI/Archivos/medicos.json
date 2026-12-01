@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "nombre": "Dra. Valeria Mendoza",
+    "cedula_profesional": "MED-4582",
+    "especialidad": "Medicina General",
+    "telefono": "8845-1122",
+    "correo": "vmendoza@clinicavitali.cr",
+    "horario_consulta": "Lunes a Viernes 8:00 AM - 4:00 PM",
+    "estado": "Activo"
+  },
+  {
+    "id": 2,
+    "nombre": "Dra. Valeria Mendoza",
+    "cedula_profesional": "MED-4582",
+    "especialidad": "Medicina General",
+    "telefono": "8845-1122",
+    "correo": "vmendoza@clinicavitali.cr",
+    "horario_consulta": "Lunes a Viernes 8:00 AM - 4:00 PM",
+    "estado": "Activo"
+  },
+  {
+    "id": 3,
+    "nombre": "Dra. Valeria Mendoza",
+    "cedula_profesional": "MED-4582",
+    "especialidad": "Medicina General",
+    "telefono": "8845-1122",
+    "correo": "vmendoza@clinicavitali.cr",
+    "horario_consulta": "Lunes a Viernes 8:00 AM - 4:00 PM",
+    "estado": "Activo"
+  },
+  {
+    "id": 4,
+    "nombre": "Dra. Valeria Mendoza",
+    "cedula_profesional": "MED-4582",
+    "especialidad": "Medicina General",
+    "telefono": "8845-1122",
+    "correo": "vmendoza@clinicavitali.cr",
+    "horario_consulta": "Lunes a Viernes 8:00 AM - 4:00 PM",
+    "estado": "Activo"
+  }
+]
