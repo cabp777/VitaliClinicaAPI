@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "id_paciente": 1,
+    "id_medico": 1,
+    "fecha": "2026-12-05",
+    "hora": "09:30 AM",
+    "especialidad": "Medicina General",
+    "estado": "Confirmada"
+  },
+  {
+    "id": 2,
+    "id_paciente": 2,
+    "id_medico": 2,
+    "fecha": "2026-12-05",
+    "hora": "09:30 AM",
+    "especialidad": "Medicina General",
+    "estado": "Confirmada"
+  },
+  {
+    "id": 3,
+    "id_paciente": 3,
+    "id_medico": 3,
+    "fecha": "2026-12-05",
+    "hora": "09:30 AM",
+    "especialidad": "Medicina General",
+    "estado": "Confirmada"
+  }
+]

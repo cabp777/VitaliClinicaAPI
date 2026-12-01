@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "nombre": "Carlos Jim\u00E9nez Rojas",
+    "cedula": "2-0789-0456",
+    "fecha_nacimiento": "1992-05-14",
+    "genero": "Masculino",
+    "direccion": "Ciudad Quesada, San Carlos, Alajuela",
+    "telefono": "8999-0000",
+    "correo": "carlos.jimenez@correo.cr",
+    "estado_clinico": "Estable - Control anual",
+    "fecha_registro": "2026-12-01"
+  },
+  {
+    "id": 2,
+    "nombre": "Christian Blanco P\u00E9rez",
+    "cedula": "2-0672-0719",
+    "fecha_nacimiento": "1990-05-10",
+    "genero": "Masculino",
+    "direccion": "Ciudad Quesada, San Carlos, Alajuela",
+    "telefono": "8712-3345",
+    "correo": "christian.blanco@correo.cr",
+    "estado_clinico": "Estable - Control anual",
+    "fecha_registro": "2026-12-01"
+  },
+  {
+    "id": 3,
+    "nombre": "Yancy Martinez Montoya",
+    "cedula": "7-0175-0711",
+    "fecha_nacimiento": "1986-11-08",
+    "genero": "Femenino",
+    "direccion": "Ciudad Quesada, San Carlos, Alajuela",
+    "telefono": "8712-3349",
+    "correo": "yancy.martinez@correo.cr",
+    "estado_clinico": "Estable - Control anual",
+    "fecha_registro": "2026-12-01"
+  }
+]
