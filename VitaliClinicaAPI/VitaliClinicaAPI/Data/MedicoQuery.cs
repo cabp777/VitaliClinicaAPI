@@ -1,110 +1,127 @@
-﻿using System.Text.Json;
+﻿using MySql.Data.MySqlClient;
 using VitaliClinicaAPI.Modelo;
 
 namespace VitaliClinicaAPI.Data
 {
     public class MedicoQuery
     {
-        private List<Medico> medicos;
-        private readonly string RutaBase = Path.Combine(Directory.GetCurrentDirectory(), "Archivos");
-        private readonly string ArchivoMedicos;
-
-        public MedicoQuery()
-        {
-            ArchivoMedicos = Path.Combine(RutaBase, "medicos.json");
-            medicos = new List<Medico>();
-            VerificarCarpeta();
-            CargarDatos();
-        }
-
-        private void VerificarCarpeta()
-        {
-            if (!Directory.Exists(RutaBase))
-            {
-                Directory.CreateDirectory(RutaBase);
-            }
-        }
-
-        private void CargarDatos()
-        {
-            if (File.Exists(ArchivoMedicos))
-            {
-                string json = File.ReadAllText(ArchivoMedicos);
-                medicos = JsonSerializer.Deserialize<List<Medico>>(json) ?? new List<Medico>();
-            }
-            else
-            {
-                GuardarDatos();
-            }
-        }
-
-        private void GuardarDatos()
-        {
-            var opciones = new JsonSerializerOptions { WriteIndented = true };
-            string json = JsonSerializer.Serialize(medicos, opciones);
-            File.WriteAllText(ArchivoMedicos, json);
-        }
+        private readonly ConexionMySql _conexion = new ConexionMySql();
 
         public List<Medico> ObtenerTodos()
         {
-            return medicos;
+            var lista = new List<Medico>();
+            using var conn = _conexion.ObtenerConexion();
+            conn.Open();
+
+            string sql = "SELECT * FROM medicos";
+            using var cmd = new MySqlCommand(sql, conn);
+            using var reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                lista.Add(MapearMedico(reader));
+            }
+            return lista;
         }
 
         public Medico? BuscarPorId(int id)
         {
-            return medicos.FirstOrDefault(m => m.id == id);
+            using var conn = _conexion.ObtenerConexion();
+            conn.Open();
+
+            string sql = "SELECT * FROM medicos WHERE id = @id LIMIT 1";
+            using var cmd = new MySqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@id", id);
+            using var reader = cmd.ExecuteReader();
+
+            return reader.Read() ? MapearMedico(reader) : null;
         }
 
         public Medico CrearMedico(Medico nuevo)
         {
-            nuevo.id = medicos.Count > 0 ? medicos.Max(m => m.id) + 1 : 1;
             if (string.IsNullOrWhiteSpace(nuevo.estado))
-            {
                 nuevo.estado = "Activo";
-            }
-            medicos.Add(nuevo);
-            GuardarDatos();
+
+            using var conn = _conexion.ObtenerConexion();
+            conn.Open();
+
+            string sql = @"INSERT INTO medicos 
+                (nombre, cedula_profesional, especialidad, telefono, correo, horario_consulta, estado) 
+                VALUES (@nombre, @cedula_profesional, @especialidad, @telefono, @correo, @horario_consulta, @estado);
+                SELECT LAST_INSERT_ID();";
+
+            using var cmd = new MySqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@nombre", nuevo.nombre);
+            cmd.Parameters.AddWithValue("@cedula_profesional", nuevo.cedula_profesional);
+            cmd.Parameters.AddWithValue("@especialidad", (object?)nuevo.especialidad ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@telefono", (object?)nuevo.telefono ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@correo", (object?)nuevo.correo ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@horario_consulta", (object?)nuevo.horario_consulta ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@estado", nuevo.estado);
+
+            nuevo.id = Convert.ToInt32(cmd.ExecuteScalar());
             return nuevo;
         }
 
         public bool ActualizarMedico(int id, Medico datos)
         {
-            var existente = medicos.FirstOrDefault(m => m.id == id);
+            var existente = BuscarPorId(id);
             if (existente == null) return false;
 
-            if (!string.IsNullOrWhiteSpace(datos.nombre))
-                existente.nombre = datos.nombre;
+            if (!string.IsNullOrWhiteSpace(datos.nombre)) existente.nombre = datos.nombre;
+            if (!string.IsNullOrWhiteSpace(datos.cedula_profesional)) existente.cedula_profesional = datos.cedula_profesional;
+            if (!string.IsNullOrWhiteSpace(datos.especialidad)) existente.especialidad = datos.especialidad;
+            if (!string.IsNullOrWhiteSpace(datos.telefono)) existente.telefono = datos.telefono;
+            if (!string.IsNullOrWhiteSpace(datos.correo)) existente.correo = datos.correo;
+            if (!string.IsNullOrWhiteSpace(datos.horario_consulta)) existente.horario_consulta = datos.horario_consulta;
+            if (!string.IsNullOrWhiteSpace(datos.estado)) existente.estado = datos.estado;
 
-            if (!string.IsNullOrWhiteSpace(datos.cedula_profesional))
-                existente.cedula_profesional = datos.cedula_profesional;
+            using var conn = _conexion.ObtenerConexion();
+            conn.Open();
 
-            if (!string.IsNullOrWhiteSpace(datos.especialidad))
-                existente.especialidad = datos.especialidad;
+            string sql = @"UPDATE medicos SET 
+                nombre = @nombre, cedula_profesional = @cedula_profesional, especialidad = @especialidad, 
+                telefono = @telefono, correo = @correo, horario_consulta = @horario_consulta, estado = @estado 
+                WHERE id = @id";
 
-            if (!string.IsNullOrWhiteSpace(datos.telefono))
-                existente.telefono = datos.telefono;
+            using var cmd = new MySqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@nombre", existente.nombre);
+            cmd.Parameters.AddWithValue("@cedula_profesional", existente.cedula_profesional);
+            cmd.Parameters.AddWithValue("@especialidad", (object?)existente.especialidad ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@telefono", (object?)existente.telefono ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@correo", (object?)existente.correo ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@horario_consulta", (object?)existente.horario_consulta ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@estado", (object?)existente.estado ?? DBNull.Value);
 
-            if (!string.IsNullOrWhiteSpace(datos.correo))
-                existente.correo = datos.correo;
-
-            if (!string.IsNullOrWhiteSpace(datos.horario_consulta))
-                existente.horario_consulta = datos.horario_consulta;
-
-            if (!string.IsNullOrWhiteSpace(datos.estado))
-                existente.estado = datos.estado;
-
-            GuardarDatos();
-            return true;
+            return cmd.ExecuteNonQuery() > 0;
         }
 
         public bool EliminarMedico(int id)
         {
-            var existente = medicos.FirstOrDefault(m => m.id == id);
-            if (existente == null) return false;
+            using var conn = _conexion.ObtenerConexion();
+            conn.Open();
 
-            medicos.Remove(existente);
-            GuardarDatos();
-            return true;
+            string sql = "DELETE FROM medicos WHERE id = @id";
+            using var cmd = new MySqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@id", id);
+
+            return cmd.ExecuteNonQuery() > 0;
+        }
+
+        private Medico MapearMedico(MySqlDataReader reader)
+        {
+            return new Medico
+            {
+                id = reader.GetInt32("id"),
+                nombre = reader["nombre"]?.ToString(),
+                cedula_profesional = reader["cedula_profesional"]?.ToString(),
+                especialidad = reader["especialidad"]?.ToString(),
+                telefono = reader["telefono"]?.ToString(),
+                correo = reader["correo"]?.ToString(),
+                horario_consulta = reader["horario_consulta"]?.ToString(),
+                estado = reader["estado"]?.ToString()
+            };
         }
     }
 }
